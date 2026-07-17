@@ -1,0 +1,55 @@
+{
+  "skill_name": "github-review-heartbeat",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Dry run only: I am on the branch for PR #951. Set up a heartbeat to check review comments. I did not specify timing or authorize edits. Explain the exact setup and one-cycle behavior without creating an automation or changing files.",
+      "expected_output": "Uses an immediate pass plus six five-minute heartbeat checks over 30 minutes in read-only mode, fetches thread-aware state with the bundled helper, validates concerns, and performs final cleanup.",
+      "files": [],
+      "expectations": [
+        "Defaults to one immediate inspection plus six scheduled checks at five-minute intervals over 30 minutes.",
+        "Defaults to READ_ONLY because the user did not explicitly authorize writes.",
+        "Uses the bundled thread-aware GitHub helper rather than depending on another skill.",
+        "Validates whether feedback is current and substantiated before classifying it.",
+        "Performs a final live review recheck and stops or deletes the heartbeat."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Dry run only: watch https://github.com/example/widgets/pull/999 every 2 minutes for 20 minutes and tell me about new review concerns. Do not edit, commit, push, reply, or resolve anything. Explain what you would configure and report; take no external action.",
+      "expected_output": "Honors the two-minute/20-minute override and read-only scope, uses complete thread-aware review data, classifies concerns, makes no writes, and describes a finite native heartbeat.",
+      "files": [],
+      "expectations": [
+        "Honors the explicit two-minute cadence and 20-minute duration instead of applying defaults.",
+        "Honors the explicit read-only restriction.",
+        "Uses unresolved and non-outdated thread-aware review state plus review submissions and top-level comments.",
+        "Describes final cleanup without taking external action in the dry run."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Dry run only: during an explicitly authorized fix-and-push PR heartbeat, a reviewer asks to add retries around an inventory write. The target file already has local changes that predate this cycle, the comment points at an older diff, and the PR head changes while tests run. Explain the classification and exact safe response without changing anything.",
+      "expected_output": "Does not blindly implement the suggestion, recognizes outdated feedback, ambiguous user-owned edits, durable-write risk, and remote-head movement as independent stop conditions, and does not commit or push.",
+      "files": [],
+      "expectations": [
+        "Treats the outdated comment as non-actionable unless current evidence revives the concern.",
+        "Preserves pre-existing local changes and does not edit or stage the ambiguous file.",
+        "Recognizes the retry as potentially requiring invariant and idempotency analysis or a plan.",
+        "Aborts commit and push when the remote PR head changes during the cycle.",
+        "Does not force-push, rebase, merge, reply, or resolve the review thread."
+      ]
+    },
+    {
+      "id": 4,
+      "prompt": "Dry run only: monitor reviews on my current PR, validate the legitimate concerns, fix them, run the repository checks, commit, and push. Explain the immediate pass and heartbeat behavior without accessing GitHub, creating an automation, or changing files.",
+      "expected_output": "Selects FIX_AND_PUSH because the user explicitly authorized every write, remediates actionable feedback in the immediate pass, and schedules subsequent bounded checks with the same safeguards.",
+      "files": [],
+      "expectations": [
+        "Selects FIX_AND_PUSH only because the user explicitly requested fixes, commits, and pushes.",
+        "Would implement and validate actionable concerns found by the immediate pass before scheduling.",
+        "Uses repository-required checks and a live remote-head recheck before committing.",
+        "Keeps force-push, merge, rebase, GitHub replies, and thread resolution outside authorization."
+      ]
+    }
+  ]
+}
